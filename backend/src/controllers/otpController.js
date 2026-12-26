@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { Otp } from '../models/Otp.js';
 import { User } from '../models/User.js';
-import { sendOtpEmail } from '../utils/mailer.js';
+import { sendOtpEmailAsync } from '../utils/mailer.js';
 import { signAuthToken } from '../utils/token.js';
 import {
   isValidEmail,
@@ -14,7 +14,8 @@ import {
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
-const BCRYPT_ROUNDS = 12;
+const BCRYPT_ROUNDS = 10;
+const OTP_BCRYPT_ROUNDS = 8;
 
 function generateSixDigitOtp() {
   return String(crypto.randomInt(100000, 1000000));
@@ -69,7 +70,7 @@ export async function requestSignupOtp(req, res, next) {
 
     const code = generateSixDigitOtp();
     const [codeHash, passwordHash] = await Promise.all([
-      bcrypt.hash(code, 10),
+      bcrypt.hash(code, OTP_BCRYPT_ROUNDS),
       bcrypt.hash(password, BCRYPT_ROUNDS),
     ]);
 
@@ -83,7 +84,7 @@ export async function requestSignupOtp(req, res, next) {
       expiresAt: new Date(Date.now() + OTP_TTL_MS),
     });
 
-    const delivery = await sendOtpEmail({ to: email, code, purpose: 'signup' });
+    const delivery = sendOtpEmailAsync({ to: email, code, purpose: 'signup' });
 
     const response = {
       message: 'Verification code sent to your email.',
@@ -197,7 +198,7 @@ export async function requestForgotPasswordOtp(req, res, next) {
     }
 
     const code = generateSixDigitOtp();
-    const codeHash = await bcrypt.hash(code, 10);
+    const codeHash = await bcrypt.hash(code, OTP_BCRYPT_ROUNDS);
 
     await Otp.deleteMany({ email, purpose: 'forgot-password' });
     await Otp.create({
@@ -208,7 +209,7 @@ export async function requestForgotPasswordOtp(req, res, next) {
       expiresAt: new Date(Date.now() + OTP_TTL_MS),
     });
 
-    const delivery = await sendOtpEmail({
+    const delivery = sendOtpEmailAsync({
       to: email,
       code,
       purpose: 'forgot-password',

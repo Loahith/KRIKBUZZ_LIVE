@@ -12,6 +12,12 @@ function getTransporter() {
       host: env.smtp.host,
       port: env.smtp.port,
       secure: env.smtp.secure,
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 100,
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 8000,
       auth: {
         user: env.smtp.user,
         pass: env.smtp.pass,
@@ -73,4 +79,26 @@ export async function sendOtpEmail({ to, code, purpose }) {
   });
 
   return { deliveredVia: 'smtp' };
+}
+
+/**
+ * Dispatches the OTP email in the background so HTTP signup/reset requests
+ * return immediately instead of waiting on slow SMTP handshakes.
+ */
+export function sendOtpEmailAsync({ to, code, purpose }) {
+  const transporter = getTransporter();
+  if (!transporter) {
+    if (env.isProduction) {
+      throw new Error('SMTP email service is not configured.');
+    }
+    console.log(`[otp][dev-console] ${purpose} OTP for ${to}: ${code}`);
+    return { deliveredVia: 'console' };
+  }
+
+  sendOtpEmail({ to, code, purpose }).catch((err) => {
+    console.error(`[otp][smtp] Failed to deliver ${purpose} OTP to ${to}: ${err.message}`);
+    cachedTransporter = null;
+  });
+
+  return { deliveredVia: 'smtp-queued' };
 }
