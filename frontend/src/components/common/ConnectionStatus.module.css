@@ -1,0 +1,61 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+.connected {
+  background-color: rgba(31, 122, 77, 0.14);
+  border-color: rgba(31, 122, 77, 0.35);
+  color: #1F7A4D;
+}
+
+.connected .dot {
+  background-color: #2EC971;
+  box-shadow: 0 0 8px rgba(46, 201, 113, 0.7);
+}
+
+.connecting,
+.reconnecting {
+  background-color: rgba(217, 140, 22, 0.14);
+  border-color: rgba(217, 140, 22, 0.38);
+  color: #B46F08;
+}
+
+.connecting .dot,
+.reconnecting .dot {
+  background-color: #F5B700;
+}
+
+.disconnected {
+  background-color: var(--color-primary-soft);
+  border-color: rgba(214, 40, 40, 0.35);
+  color: var(--color-primary);
+}
+
+.disconnected .dot {
+  background-color: #D62828;
+}
+
+[data-theme='dark'] .connected {
+  color: #5CD195;
+}
+
+[data-theme='dark'] .connecting,
+[data-theme='dark'] .reconnecting {
+  color: #F7CA4D;
+}

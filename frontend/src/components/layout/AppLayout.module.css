@@ -1,0 +1,73 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.stickyTop {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-6));
+}
+
+.container {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+.authMain {
+  padding: 0 !important;
+}
+
+.authContainer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  height: 100%;
+}
+
+@media (min-width: 960px) {
+  .authMain {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 640px) {
+  .main {
+    padding: var(--space-6) var(--space-5) calc(var(--bottom-nav-height) + var(--space-6));
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .body {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .main {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-6) var(--space-8) var(--space-10);
+  }
+}

@@ -1,0 +1,127 @@
+/* Krikbuzz Live Design System Tokens */
+
+:root {
+  /* Brand palette */
+  --color-primary: #D62828;
+  --color-primary-hover: #B81F1F;
+  --color-primary-soft: rgba(214, 40, 40, 0.1);
+  --color-accent-blue: #2457A6;
+  --color-accent-blue-soft: rgba(36, 87, 166, 0.1);
+  --color-white: #FFFFFF;
+  --color-black: #151515;
+  --color-dark-grey: #333333;
+  --color-light-grey: #F5F5F5;
+
+  /* Semantic tokens - Light theme (default) */
+  --bg-app: var(--color-light-grey);
+  --bg-surface: var(--color-white);
+  --bg-surface-muted: #EFEFEF;
+  --bg-surface-elevated: var(--color-white);
+  --bg-header: var(--color-white);
+  --bg-banner: var(--color-black);
+  --text-banner: var(--color-white);
+  --text-banner-muted: #CFCFCF;
+  --border-banner: #2C2C2C;
+
+  --text-primary: var(--color-black);
+  --text-secondary: var(--color-dark-grey);
+  --text-muted: #595959;
+  --text-on-primary: var(--color-white);
+  --text-on-blue: var(--color-white);
+
+  --border-subtle: #E2E2E2;
+  --border-strong: #CCCCCC;
+
+  --focus-ring: 0 0 0 3px rgba(36, 87, 166, 0.35);
+
+  /* Typography */
+  --font-display: 'Poppins', 'Segoe UI', system-ui, -apple-system,
+    BlinkMacSystemFont, 'Roboto', Arial, sans-serif;
+  --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system,
+    BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  /* Spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 3px rgba(21, 21, 21, 0.06), 0 1px 2px rgba(21, 21, 21, 0.04);
+  --shadow-sm: 0 4px 12px rgba(21, 21, 21, 0.07);
+  --shadow-md: 0 8px 24px rgba(21, 21, 21, 0.12);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 240ms ease;
+
+  /* Layout dimensions */
+  --header-height: 60px;
+  --banner-height: 72px;
+  --sidebar-width: 236px;
+  --bottom-nav-height: 64px;
+  --content-max-width: 1120px;
+
+  /* Z-index layers */
+  --z-banner: 20;
+  --z-header: 30;
+  --z-bottom-nav: 30;
+  --z-backdrop: 40;
+  --z-drawer: 50;
+}
+
+/* Dark Theme Overrides */
+[data-theme='dark'] {
+  --color-primary-soft: rgba(214, 40, 40, 0.22);
+  --color-accent-blue-soft: rgba(36, 87, 166, 0.28);
+
+  --bg-app: #151515;
+  --bg-surface: #1F1F1F;
+  --bg-surface-muted: #292929;
+  --bg-surface-elevated: #242424;
+  --bg-header: #1A1A1A;
+  --bg-banner: #0E0E0E;
+  --text-banner: #FFFFFF;
+  --text-banner-muted: #CFCFCF;
+  --border-banner: #333333;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #E0E0E0;
+  --text-muted: #B0B0B0;
+
+  --border-subtle: #333333;
+  --border-strong: #4A4A4A;
+
+  --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.45);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+}

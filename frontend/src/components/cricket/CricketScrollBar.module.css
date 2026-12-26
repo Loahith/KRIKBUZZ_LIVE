@@ -1,0 +1,29 @@
+.track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: rgba(16, 28, 50, 0.25);
+  z-index: 1200;
+  pointer-events: none;
+}
+
+.fill {
+  position: relative;
+  height: 100%;
+  background: linear-gradient(90deg, #157A4A 0%, #F4B400 70%, #D62828 100%);
+  transition: width 0.08s linear;
+}
+
+.ball {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FF4D4D 0%, #D62828 55%, #7F1010 100%);
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 0 6px rgba(214, 40, 40, 0.75);
+}

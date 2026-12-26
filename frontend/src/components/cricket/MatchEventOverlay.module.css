@@ -1,0 +1,199 @@
+/* Transparent center pop-up graphics + party popper confetti burst */
+.centerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.confettiBurst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.confettiPiece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confettiPop 1.45s cubic-bezier(0.14, 0.85, 0.35, 1) var(--delay, 0s) forwards;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes confettiPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1) rotate(var(--rot));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx) * 1.15), calc(-50% + var(--ty) + 120px)) scale(0.8) rotate(calc(var(--rot) + 180deg));
+  }
+}
+
+.burstWrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: min(72vw, 370px);
+  animation: centerBurst 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+.victoryWrap {
+  width: min(84vw, 460px);
+}
+
+.burstImage {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.42));
+}
+
+.victoryCaption {
+  padding: 0.42rem 1.15rem;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #0B1528 0%, #101C32 100%);
+  border: 1.5px solid #F4B400;
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes centerBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.18) rotate(-8deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.08) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Compact top pills for WIDE, NO BALL & Fifty/Century milestones */
+.overlay {
+  position: fixed;
+  top: 124px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  width: min(92vw, 390px);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #0B1528 0%, #101C32 100%);
+  border: 2px solid #F4B400;
+  color: #FFFFFF;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+  animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wide,
+.noball {
+  border-color: #F4B400;
+  background: linear-gradient(120deg, #7C4B03 0%, #B46A07 100%);
+}
+
+.milestone {
+  border-color: #F4B400;
+  background: linear-gradient(120deg, #101C32 0%, #157A4A 55%, #D62828 100%);
+}
+
+.visual {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.umpireDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #F4B400;
+  animation: pulseDot 0.65s ease-in-out infinite alternate;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.subtitle {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseDot {
+  from {
+    transform: scale(0.75);
+  }
+  to {
+    transform: scale(1.2);
+  }
+}

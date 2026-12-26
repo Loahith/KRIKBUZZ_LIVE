@@ -1,0 +1,335 @@
+/* Broadcast-styled pinned live score banner (isolated navy theme) */
+
+.bannerWrap {
+  width: 100%;
+  padding: 8px 10px 0;
+  background-color: var(--bg-app);
+  transition: background-color var(--transition-base);
+}
+
+.banner {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #263F70;
+  color: #FFFFFF;
+  background:
+    radial-gradient(
+      circle at 18% 0%,
+      rgba(58, 114, 214, 0.24) 0%,
+      rgba(58, 114, 214, 0) 48%
+    ),
+    radial-gradient(
+      circle at 86% 100%,
+      rgba(36, 87, 166, 0.32) 0%,
+      rgba(36, 87, 166, 0) 52%
+    ),
+    linear-gradient(115deg, #10264F 0%, #071631 52%, #142D60 100%);
+  box-shadow:
+    0 10px 26px -10px rgba(7, 22, 49, 0.55),
+    0 4px 12px -4px rgba(16, 38, 79, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  padding: var(--space-2) var(--space-3);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  font-family: var(--font-sans);
+}
+
+.statusColumn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.livePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: linear-gradient(180deg, #F02840 0%, #E51D35 100%);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 2px 8px rgba(229, 29, 53, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.liveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: #FFFFFF;
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.sampleTag {
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #B8C5DC;
+  background-color: rgba(16, 38, 79, 0.55);
+  border: 1px dashed rgba(184, 197, 220, 0.42);
+  padding: 0.14rem 0.48rem;
+  border-radius: var(--radius-sm);
+}
+
+.formatTag {
+  display: none;
+  font-size: var(--text-xs);
+  color: #B8C5DC;
+}
+
+.scoreArea {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.25rem;
+  transition: background-color var(--transition-fast);
+}
+
+.scoreArea:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.teamGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.teamNameFull {
+  display: none;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.teamNameShort {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.scoreCluster {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  border: 1px solid rgba(184, 197, 220, 0.18);
+}
+
+.scoreValue {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  line-height: 1.05;
+}
+
+.firstInnCluster {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(184, 197, 220, 0.18);
+}
+
+.firstInnScore {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: #E2E8F0;
+  line-height: 1.05;
+}
+
+.oversText {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: #B8C5DC;
+  white-space: nowrap;
+}
+
+.versus {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  color: #B8C5DC;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.statsColumn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(38, 63, 112, 0.85);
+}
+
+.runRateBox,
+.latestBallBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.statsDivider {
+  display: none;
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(
+    180deg,
+    rgba(184, 197, 220, 0) 0%,
+    rgba(184, 197, 220, 0.4) 50%,
+    rgba(184, 197, 220, 0) 100%
+  );
+}
+
+.statLabel {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #B8C5DC;
+  white-space: nowrap;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.ballEvent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(180deg, #326BC7 0%, #2457A6 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 2px 6px rgba(7, 22, 49, 0.45);
+}
+
+@media (min-width: 640px) {
+  .bannerWrap {
+    padding: 8px 14px 0;
+  }
+
+  .inner {
+    padding: var(--space-2) var(--space-5);
+  }
+
+  .teamNameFull {
+    display: inline;
+  }
+
+  .teamNameShort {
+    display: none;
+  }
+
+  .formatTag {
+    display: inline;
+  }
+}
+
+@media (min-width: 900px) {
+  .bannerWrap {
+    padding: 10px 16px 6px;
+  }
+
+  .inner {
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-5);
+    min-height: var(--banner-height);
+    padding: var(--space-3) var(--space-6);
+  }
+
+  .statusColumn {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .formatTag {
+    display: none;
+  }
+
+  .scoreArea {
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .scoreValue {
+    font-size: 1.625rem;
+  }
+
+  .statsColumn {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .runRateBox,
+  .latestBallBox {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .statsDivider {
+    display: block;
+  }
+}

@@ -1,0 +1,202 @@
+import { useEffect, useRef, useState } from 'react';
+import { Bell, Home, LogOut, Menu, User, Volume2, VolumeX } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { useTheme } from '../../hooks/useTheme';
+import {
+  isCricketSoundEnabled,
+  setCricketSoundEnabled,
+} from '../../services/cricketSounds';
+import { CricketBallToggle } from '../common/CricketBallToggle';
+import styles from './Header.module.css';
+
+const AUTH_PATHS = ['/login', '/signup', '/forgot-password'];
+
+export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
+  const { isDark, toggleTheme } = useTheme();
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isOnAuthPage = AUTH_PATHS.includes(location.pathname);
+
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [sfxOn, setSfxOn] = useState(isCricketSoundEnabled);
+  const notificationRef = useRef(null);
+
+  const toggleSfx = () => {
+    setSfxOn((prev) => {
+      const next = !prev;
+      setCricketSoundEnabled(next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!isNotificationsOpen) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event) => {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setIsNotificationsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isNotificationsOpen]);
+
+  function handleLogout() {
+    logout();
+    navigate('/', { replace: true });
+  }
+
+  const firstName = user?.name?.split(' ')[0] || 'Account';
+
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <div className={styles.left}>
+          {showMenuButton && (
+            <button
+              type="button"
+              className={styles.menuButton}
+              onClick={onOpenMenu}
+              aria-label="Open navigation menu"
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav-drawer"
+            >
+              <Menu size={22} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+          )}
+
+          <Link to="/" className={styles.brand}>
+            <img
+              src="/icons/favicon.svg"
+              alt=""
+              className={styles.brandMark}
+              width="30"
+              height="30"
+              aria-hidden="true"
+            />
+            <span className={styles.brandText}>
+              <span className={styles.brandPrimary}>Krikbuzz</span>
+              <span className={styles.brandAccent}>LIVE</span>
+            </span>
+          </Link>
+        </div>
+
+        <div className={styles.right}>
+          <div className={styles.themeControl}>
+            <span className={styles.themeLabel} aria-hidden="true">
+              {isDark ? 'Night' : 'Day'}
+            </span>
+            <CricketBallToggle
+              checked={isDark}
+              onChange={toggleTheme}
+              label={isDark ? 'Switch to Day Match theme' : 'Switch to Night Match theme'}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={toggleSfx}
+            aria-label={sfxOn ? 'Mute cricket sound effects' : 'Enable cricket sound effects'}
+            aria-pressed={sfxOn}
+            title={sfxOn ? 'Cricket SFX: ON' : 'Cricket SFX: OFF'}
+          >
+            {sfxOn ? (
+              <Volume2 size={18} strokeWidth={2.1} aria-hidden="true" />
+            ) : (
+              <VolumeX size={18} strokeWidth={2.1} aria-hidden="true" />
+            )}
+          </button>
+
+          <div className={styles.divider} aria-hidden="true" />
+
+          <div className={styles.notificationWrap} ref={notificationRef}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={() => setIsNotificationsOpen((prev) => !prev)}
+              aria-label="Notifications"
+              aria-expanded={isNotificationsOpen}
+              aria-haspopup="dialog"
+              title="Notifications"
+            >
+              <Bell size={19} strokeWidth={2.1} aria-hidden="true" />
+            </button>
+
+            {isNotificationsOpen && (
+              <div
+                className={styles.popover}
+                role="dialog"
+                aria-label="Match notifications"
+              >
+                <p className={styles.popoverTitle}>Notifications</p>
+                <p className={styles.popoverText}>
+                  No live alerts yet. Wicket, boundary, and match start
+                  notifications will connect in a future stage.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {isAuthenticated ? (
+            <div className={styles.authGroup}>
+              <Link
+                to="/profile"
+                className={styles.profileLink}
+                title="View profile"
+              >
+                <User size={16} strokeWidth={2.2} aria-hidden="true" />
+                <span className={styles.userName}>{firstName}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={styles.logoutBtn}
+                aria-label="Log out"
+                title="Log out"
+              >
+                <LogOut size={15} strokeWidth={2.2} aria-hidden="true" />
+                <span className={styles.logoutLabel}>Logout</span>
+              </button>
+            </div>
+          ) : isOnAuthPage ? (
+            <div className={styles.authGroup}>
+              <Link to="/" className={styles.loginBtn}>
+                <Home size={15} strokeWidth={2.2} aria-hidden="true" />
+                <span>Home</span>
+              </Link>
+            </div>
+          ) : (
+            <div className={styles.authGroup}>
+              <Link to="/login" className={styles.loginBtn}>
+                Login
+              </Link>
+              <Link to="/signup" className={styles.signupBtn}>
+                Signup
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
