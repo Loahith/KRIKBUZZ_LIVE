@@ -413,7 +413,7 @@ export function Settings() {
       </Card>
 
       {/* Help & Product Walkthrough */}
-      <Card padding="lg" className={styles.themeCard}>
+      <Card padding="lg" className={styles.themeCard} data-tour="tour-replay">
         <div className={styles.sectionHead}>
           <span className={styles.iconBox} aria-hidden="true">
             <Compass size={21} strokeWidth={2} />

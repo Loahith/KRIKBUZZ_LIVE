@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
+  Lightbulb,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -27,62 +28,54 @@ function setStoredStatus(value) {
   try {
     window.localStorage.setItem(TOUR_STORAGE_KEY, value);
   } catch {
-    // Ignore storage access errors in restricted browsers.
+    // Ignore restricted storage errors.
   }
 }
 
-const TOOLTIP_MARGIN = 14;
-const DEFAULT_TOOLTIP_WIDTH = 340;
-const DEFAULT_TOOLTIP_HEIGHT = 225;
+const MARGIN = 16;
+const CARD_WIDTH = 360;
+const EST_CARD_HEIGHT = 250;
 
-function computeTooltipPosition(rect) {
+function computeTooltipStyle(rect) {
   if (!rect || typeof window === 'undefined') {
-    return { mode: 'center' };
+    return null;
   }
 
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const width = Math.min(DEFAULT_TOOLTIP_WIDTH, vw - TOOLTIP_MARGIN * 2);
+  const width = Math.min(CARD_WIDTH, vw - MARGIN * 2);
 
-  // If the highlighted element spans most of the viewport (e.g., #main-content),
-  // anchor the tooltip cleanly near the bottom-center so it never gets clipped.
-  if (rect.height > vh * 0.65 || rect.width > vw * 0.85) {
+  // Place cleanly below the highlighted target when space allows; otherwise above.
+  const spaceBelow = vh - rect.bottom;
+  const spaceAbove = rect.top;
+
+  let top;
+  if (spaceBelow >= EST_CARD_HEIGHT + 20) {
+    top = rect.bottom + 14;
+  } else if (spaceAbove >= EST_CARD_HEIGHT + 20) {
+    top = rect.top - EST_CARD_HEIGHT - 14;
+  } else {
+    // Target is tall or viewport is short — pin tooltip cleanly at bottom-center.
     return {
-      mode: 'floating',
-      style: {
-        width: `${width}px`,
-        left: `${Math.max(TOOLTIP_MARGIN, Math.round((vw - width) / 2))}px`,
-        bottom: `${TOOLTIP_MARGIN + 12}px`,
-      },
+      width: `${width}px`,
+      left: `${Math.max(MARGIN, Math.round((vw - width) / 2))}px`,
+      bottom: `${MARGIN}px`,
     };
   }
 
-  const spaceBelow = vh - rect.bottom;
-  const spaceAbove = rect.top;
-  const top =
-    spaceBelow >= DEFAULT_TOOLTIP_HEIGHT + 24 || spaceBelow >= spaceAbove
-      ? Math.min(vh - DEFAULT_TOOLTIP_HEIGHT - TOOLTIP_MARGIN, rect.bottom + 14)
-      : Math.max(TOOLTIP_MARGIN, rect.top - DEFAULT_TOOLTIP_HEIGHT - 14);
-
   const centeredLeft = rect.left + rect.width / 2 - width / 2;
-  const left = Math.min(
-    vw - width - TOOLTIP_MARGIN,
-    Math.max(TOOLTIP_MARGIN, centeredLeft)
-  );
+  const left = Math.min(vw - width - MARGIN, Math.max(MARGIN, centeredLeft));
 
   return {
-    mode: 'anchored',
-    style: {
-      width: `${width}px`,
-      top: `${Math.round(top)}px`,
-      left: `${Math.round(left)}px`,
-    },
+    width: `${width}px`,
+    top: `${Math.max(MARGIN, Math.round(top))}px`,
+    left: `${Math.round(left)}px`,
   };
 }
 
 /**
- * Interactive, cross-page Product Walkthrough & Spotlight Tour.
- * Uses real DOM elements, real routes, keyboard navigation, and safe persistence.
+ * Crystal-clear, cross-page interactive Product Walkthrough.
+ * Highlights exact compact DOM elements with a bright emerald/gold spotlight ring.
  */
 export function ProductTour() {
   const navigate = useNavigate();
@@ -96,38 +89,33 @@ export function ProductTour() {
   const returnRouteRef = useRef('/');
   const step = TOUR_STEPS[stepIndex];
 
-  // Auto-show welcome overlay once for first-time authenticated users.
+  // Auto-show welcome card once for first-time authenticated users.
   useEffect(() => {
     const saved = getStoredStatus();
     if (!saved) {
-      const timer = window.setTimeout(() => {
-        setPhase('welcome');
-      }, 650);
+      const timer = window.setTimeout(() => setPhase('welcome'), 600);
       return () => window.clearTimeout(timer);
     }
     return undefined;
   }, []);
 
-  // Listen for manual restart triggers from Header Help button or Settings.
+  // Restart trigger from Header (?) button or Settings card.
   useEffect(() => {
-    const handleRestart = () => {
+    const onRestart = () => {
       returnRouteRef.current = location.pathname || '/';
       setStepIndex(0);
       setDontShowAgain(false);
       setPhase('welcome');
     };
-
-    window.addEventListener(TOUR_START_EVENT, handleRestart);
-    return () => window.removeEventListener(TOUR_START_EVENT, handleRestart);
+    window.addEventListener(TOUR_START_EVENT, onRestart);
+    return () => window.removeEventListener(TOUR_START_EVENT, onRestart);
   }, [location.pathname]);
 
   const finishAndClose = useCallback(
     (status, returnHome = false) => {
       setPhase('idle');
       setTargetRect(null);
-      if (status) {
-        setStoredStatus(status);
-      }
+      if (status) setStoredStatus(status);
       if (returnHome && returnRouteRef.current && location.pathname !== returnRouteRef.current) {
         navigate(returnRouteRef.current);
       }
@@ -156,12 +144,26 @@ export function ProductTour() {
   }, [stepIndex]);
 
   const handlePrev = useCallback(() => {
-    if (stepIndex > 0) {
-      setStepIndex((prev) => prev - 1);
-    }
+    if (stepIndex > 0) setStepIndex((prev) => prev - 1);
   }, [stepIndex]);
 
-  // Navigate to the current step's route before measuring its target element.
+  const measureCurrentTarget = useCallback((selector) => {
+    if (!selector) return null;
+    const el = document.querySelector(selector);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return null;
+    return {
+      top: r.top,
+      left: r.left,
+      width: r.width,
+      height: r.height,
+      bottom: r.bottom,
+      right: r.right,
+    };
+  }, []);
+
+  // Navigate to step route, scroll target into view, and settle spotlight cleanly.
   useEffect(() => {
     if (phase !== 'tour' || !step) return undefined;
 
@@ -170,75 +172,62 @@ export function ProductTour() {
       navigate(step.route);
     }
 
-    let attempts = 0;
     let cancelled = false;
+    let attempts = 0;
+    let settleTimer = null;
 
-    const locateTarget = () => {
+    const findAndFocus = () => {
       if (cancelled) return;
       const el = step.selector ? document.querySelector(step.selector) : null;
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        const rect = el.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          setTargetRect({
-            top: rect.top,
-            left: rect.left,
-            width: rect.width,
-            height: rect.height,
-            bottom: rect.bottom,
-            right: rect.right,
-          });
+        const rect = measureCurrentTarget(step.selector);
+        if (rect) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          setTargetRect(rect);
+          // Re-measure after smooth scroll settles so the glowing ring locks dead-on.
+          settleTimer = window.setTimeout(() => {
+            if (!cancelled) {
+              setTargetRect(measureCurrentTarget(step.selector));
+            }
+          }, 360);
           return;
         }
       }
 
       attempts += 1;
-      if (attempts < 10) {
-        window.setTimeout(locateTarget, 120);
+      if (attempts < 12) {
+        window.setTimeout(findAndFocus, 100);
       } else {
-        setTargetRect(null); // Graceful centered fallback when element is absent
+        setTargetRect(null);
       }
     };
 
-    const initTimer = window.setTimeout(locateTarget, 100);
+    const startTimer = window.setTimeout(findAndFocus, 100);
     return () => {
       cancelled = true;
-      window.clearTimeout(initTimer);
+      window.clearTimeout(startTimer);
+      if (settleTimer) window.clearTimeout(settleTimer);
     };
-  }, [phase, step, location.pathname, navigate]);
+  }, [phase, step, location.pathname, navigate, measureCurrentTarget]);
 
-  // Keep spotlight aligned on resize or scroll.
+  // Keep spotlight locked during resize or manual scroll.
   useLayoutEffect(() => {
     if (phase !== 'tour' || !step?.selector) return undefined;
-
-    const updateRect = () => {
-      const el = document.querySelector(step.selector);
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setTargetRect({
-          top: rect.top,
-          left: rect.left,
-          width: rect.width,
-          height: rect.height,
-          bottom: rect.bottom,
-          right: rect.right,
-        });
-      }
+    const sync = () => {
+      const next = measureCurrentTarget(step.selector);
+      if (next) setTargetRect(next);
     };
-
-    window.addEventListener('resize', updateRect, { passive: true });
-    window.addEventListener('scroll', updateRect, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    window.addEventListener('scroll', sync, { passive: true });
     return () => {
-      window.removeEventListener('resize', updateRect);
-      window.removeEventListener('scroll', updateRect);
+      window.removeEventListener('resize', sync);
+      window.removeEventListener('scroll', sync);
     };
-  }, [phase, step]);
+  }, [phase, step, measureCurrentTarget]);
 
-  // Keyboard accessibility: Escape exits, ArrowRight/ArrowLeft navigates.
+  // Keyboard support: Escape exits, ArrowRight/ArrowLeft steps.
   useEffect(() => {
     if (phase === 'idle') return undefined;
-
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         finishAndClose(phase === 'welcome' ? 'skipped' : 'completed', false);
@@ -248,7 +237,6 @@ export function ProductTour() {
         handlePrev();
       }
     };
-
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [phase, finishAndClose, handleNext, handlePrev]);
@@ -270,16 +258,16 @@ export function ProductTour() {
 
           <span className={styles.badge}>
             <Compass size={14} aria-hidden="true" />
-            INTERACTIVE TOUR
+            GUIDED TOUR • {TOUR_STEPS.length} STEPS
           </span>
 
           <h2 id="tour-welcome-title" className={styles.welcomeTitle}>
             Welcome to Krikbuzz Live!
           </h2>
           <p className={styles.welcomeSubtitle}>
-            Your cricket experience, all in one place. Take a quick guided walk
-            through live scoring, bilingual audio commentary, predictions, fan
-            chat, and AI Ask the Match.
+            Your cricket experience, all in one place. Take a crystal-clear,
+            step-by-step walkthrough across live scoring, bilingual audio
+            commentary, predictions, fan chat, and AI Ask the Match.
           </p>
 
           <label className={styles.checkboxRow}>
@@ -318,8 +306,8 @@ export function ProductTour() {
             You&apos;re Ready for Match Day!
           </h2>
           <p className={styles.welcomeSubtitle}>
-            You can restart this walkthrough anytime from the Help icon in the
-            header or inside Settings.
+            Restart this tour anytime from the <strong>(?) Help</strong> icon in
+            the top header or from <strong>Settings</strong>.
           </p>
 
           <div className={styles.welcomeActions}>
@@ -340,14 +328,12 @@ export function ProductTour() {
     );
   }
 
-  // Active Spotlight Tour Step
-  const isFullViewportFallback = !targetRect;
-  const pos = computeTooltipPosition(targetRect);
   const pad = 6;
+  const tooltipStyle = computeTooltipStyle(targetRect);
 
   return (
     <div className={styles.tourLayer} role="dialog" aria-modal="true" aria-label={step.title}>
-      {targetRect && pos.mode !== 'floating' ? (
+      {targetRect ? (
         <div
           className={styles.spotlight}
           style={{
@@ -363,12 +349,12 @@ export function ProductTour() {
       )}
 
       <div
-        className={`${styles.tooltip} ${isFullViewportFallback ? styles.tooltipCenter : ''}`}
-        style={isFullViewportFallback ? undefined : pos.style}
+        className={`${styles.tooltip} ${!tooltipStyle ? styles.tooltipCenter : ''}`}
+        style={tooltipStyle || undefined}
       >
         <div className={styles.tooltipTop}>
           <span className={styles.stepPill}>
-            {step.category} • {stepIndex + 1} / {TOUR_STEPS.length}
+            {step.category} • Step {stepIndex + 1} of {TOUR_STEPS.length}
           </span>
           <button
             type="button"
@@ -383,11 +369,25 @@ export function ProductTour() {
         <h3 className={styles.tooltipTitle}>{step.title}</h3>
         <p className={styles.tooltipDesc}>{step.description}</p>
 
-        <div className={styles.progressTrack} aria-hidden="true">
-          <span
-            className={styles.progressFill}
-            style={{ width: `${((stepIndex + 1) / TOUR_STEPS.length) * 100}%` }}
-          />
+        {step.tip && (
+          <p className={styles.tipBox}>
+            <Lightbulb size={13} aria-hidden="true" />
+            <span>{step.tip}</span>
+          </p>
+        )}
+
+        {/* Clickable progress dots */}
+        <div className={styles.dots} role="group" aria-label="Jump to tour step">
+          {TOUR_STEPS.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setStepIndex(idx)}
+              className={`${styles.dot} ${idx === stepIndex ? styles.dotActive : idx < stepIndex ? styles.dotDone : ''}`}
+              aria-label={`Go to step ${idx + 1}: ${s.title}`}
+              aria-current={idx === stepIndex ? 'step' : undefined}
+            />
+          ))}
         </div>
 
         <div className={styles.tooltipActions}>
@@ -396,7 +396,7 @@ export function ProductTour() {
             className={styles.skipLink}
             onClick={() => finishAndClose('skipped', false)}
           >
-            Skip
+            Skip Tour
           </button>
 
           <div className={styles.navBtns}>
@@ -407,7 +407,7 @@ export function ProductTour() {
               disabled={stepIndex === 0}
             >
               <ArrowLeft size={14} aria-hidden="true" />
-              Back
+              Previous
             </button>
             <button type="button" className={styles.nextBtn} onClick={handleNext}>
               {stepIndex === TOUR_STEPS.length - 1 ? 'Finish' : 'Next'}
