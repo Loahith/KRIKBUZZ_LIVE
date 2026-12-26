@@ -185,6 +185,29 @@ export function ProductTour() {
     };
   }, [phase, step, measureCurrentTarget]);
 
+  // Block manual scrolling while welcome, tour, or completion overlay is active.
+  useEffect(() => {
+    if (phase === 'idle') return undefined;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const blockScroll = (e) => {
+      e.preventDefault();
+    };
+    window.addEventListener('wheel', blockScroll, { passive: false });
+    window.addEventListener('touchmove', blockScroll, { passive: false });
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('wheel', blockScroll);
+      window.removeEventListener('touchmove', blockScroll);
+    };
+  }, [phase]);
+
   // Keyboard support: Escape exits, ArrowRight/ArrowLeft steps.
   useEffect(() => {
     if (phase === 'idle') return undefined;
