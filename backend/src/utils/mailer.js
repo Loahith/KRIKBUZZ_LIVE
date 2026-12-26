@@ -1,5 +1,10 @@
 import nodemailer from 'nodemailer';
-import { env, isResendConfigured, isSmtpConfigured } from '../config/env.js';
+import {
+  env,
+  isEmailWebhookConfigured,
+  isResendConfigured,
+  isSmtpConfigured,
+} from '../config/env.js';
 
 let cachedTransporter = null;
 
@@ -25,6 +30,36 @@ function getTransporter() {
     });
   }
   return cachedTransporter;
+}
+
+async function sendViaWebhook({ to, subject, text, html, code, purpose }) {
+  const headers = {
+    'Content-Type': 'application/json',
+  };
+  if (env.emailWebhook.secret) {
+    headers.Authorization = `Bearer ${env.emailWebhook.secret}`;
+    headers['x-webhook-secret'] = env.emailWebhook.secret;
+  }
+
+  const response = await fetch(env.emailWebhook.url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      from: env.resend.from || env.smtp.from,
+      to,
+      subject,
+      text,
+      html,
+      code,
+      purpose,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => '');
+    throw new Error(`Email webhook error ${response.status}: ${errorBody || response.statusText}`);
+  }
 }
 
 async function sendViaResend({ to, subject, text, html }) {
@@ -53,8 +88,10 @@ async function sendViaResend({ to, subject, text, html }) {
 }
 
 /**
- * Sends a 6-digit OTP email via Resend (HTTPS, works on Render Free) when
- * RESEND_API_KEY is configured, otherwise falls back to SMTP.
+ * Sends a 6-digit OTP email using the first configured provider:
+ * 1) Email Webhook (HTTPS POST to EMAIL_WEBHOOK_URL)
+ * 2) Resend (HTTPS API)
+ * 3) SMTP (Nodemailer)
  * In development without email credentials, logs the OTP to the server console.
  */
 export async function sendOtpEmail({ to, code, purpose }) {
@@ -86,6 +123,11 @@ export async function sendOtpEmail({ to, code, purpose }) {
     </div>
   `;
 
+  if (isEmailWebhookConfigured()) {
+    await sendViaWebhook({ to, subject, text, html, code, purpose });
+    return { deliveredVia: 'webhook' };
+  }
+
   if (isResendConfigured()) {
     await sendViaResend({ to, subject, text, html });
     return { deliveredVia: 'resend' };
@@ -94,7 +136,9 @@ export async function sendOtpEmail({ to, code, purpose }) {
   const transporter = getTransporter();
   if (!transporter) {
     if (env.isProduction) {
-      throw new Error('Email service is not configured. Set RESEND_API_KEY or SMTP settings.');
+      throw new Error(
+        'Email service is not configured. Set EMAIL_WEBHOOK_URL, RESEND_API_KEY, or SMTP settings.'
+      );
     }
     console.log(`[otp][dev-console] ${purpose} OTP for ${to}: ${code}`);
     return { deliveredVia: 'console' };
@@ -116,21 +160,24 @@ export async function sendOtpEmail({ to, code, purpose }) {
  * return immediately instead of waiting on external email providers.
  */
 export function sendOtpEmailAsync({ to, code, purpose }) {
-  const useResend = isResendConfigured();
-  const useSmtp = !useResend && Boolean(getTransporter());
+  const useWebhook = isEmailWebhookConfigured();
+  const useResend = !useWebhook && isResendConfigured();
+  const useSmtp = !useWebhook && !useResend && Boolean(getTransporter());
 
-  if (!useResend && !useSmtp) {
+  if (!useWebhook && !useResend && !useSmtp) {
     if (env.isProduction) {
-      throw new Error('Email service is not configured. Set RESEND_API_KEY or SMTP settings.');
+      throw new Error(
+        'Email service is not configured. Set EMAIL_WEBHOOK_URL, RESEND_API_KEY, or SMTP settings.'
+      );
     }
     console.log(`[otp][dev-console] ${purpose} OTP for ${to}: ${code}`);
     return { deliveredVia: 'console' };
   }
 
-  const provider = useResend ? 'resend' : 'smtp';
+  const provider = useWebhook ? 'webhook' : useResend ? 'resend' : 'smtp';
   sendOtpEmail({ to, code, purpose }).catch((err) => {
     console.error(`[otp][${provider}] Failed to deliver ${purpose} OTP to ${to}: ${err.message}`);
-    if (!useResend) {
+    if (useSmtp) {
       cachedTransporter = null;
     }
   });

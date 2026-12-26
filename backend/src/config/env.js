@@ -36,7 +36,15 @@ export const env = {
     apiKey: process.env.RESEND_API_KEY || '',
     from: process.env.RESEND_FROM || 'Krikbuzz Live <onboarding@resend.dev>',
   },
+  emailWebhook: {
+    url: process.env.EMAIL_WEBHOOK_URL || '',
+    secret: process.env.EMAIL_WEBHOOK_SECRET || '',
+  },
 };
+
+export function isEmailWebhookConfigured() {
+  return Boolean(env.emailWebhook.url);
+}
 
 export function isResendConfigured() {
   return Boolean(env.resend.apiKey);
