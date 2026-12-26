@@ -46,6 +46,8 @@ export function SettingsProvider({ children }) {
   const [notificationPermission, setNotificationPermission] = useState(
     getBrowserNotificationPermission
   );
+  const [notificationsFeed, setNotificationsFeed] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const lastNotifiedSeqRef = useRef(0);
   const noticeTimerRef = useRef(null);
@@ -112,11 +114,8 @@ export function SettingsProvider({ children }) {
     );
   }, [settings.accessibility, settings.dataSaver.enabled]);
 
-  // Fire real browser notifications ONLY for enabled categories when permission is granted.
+  // Record in-app alerts + fire browser notifications for enabled categories.
   useEffect(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return;
-    if (window.Notification.permission !== 'granted') return;
-
     const latest = matchState?.latestBall;
     if (!latest?.seq || latest.seq <= lastNotifiedSeqRef.current) return;
 
@@ -131,26 +130,47 @@ export function SettingsProvider({ children }) {
     const label = String(latest.label || '').toUpperCase();
     let title = '';
     let body = '';
+    let kind = '';
 
     if (label === 'WICKET' && n.wicketAlerts) {
+      kind = 'WICKET';
       title = `WICKET! ${matchState.battingTeam?.shortName} ${matchState.score.runs}/${matchState.score.wickets}`;
       body = `Over ${matchState.score.overs} — wicket fallen in Krikbuzz Live!`;
     } else if (label === 'SIX' && n.sixAlerts) {
+      kind = 'SIX';
       title = `SIX! ${matchState.battingTeam?.shortName} ${matchState.score.runs}/${matchState.score.wickets}`;
       body = `Maximum hit in over ${matchState.score.overs}!`;
     } else if (label === 'FOUR' && n.fourAlerts) {
+      kind = 'FOUR';
       title = `FOUR! ${matchState.battingTeam?.shortName} ${matchState.score.runs}/${matchState.score.wickets}`;
       body = `Boundary scored in over ${matchState.score.overs}!`;
     } else if (matchState.inningsStatus === 'completed' && n.matchResultAlerts) {
+      kind = 'RESULT';
       title = `Match Update — ${matchState.battingTeam?.shortName} vs ${matchState.bowlingTeam?.shortName}`;
       body = matchState.inningsResult || `Innings completed at ${matchState.score.runs}/${matchState.score.wickets}.`;
     }
 
     if (title) {
-      try {
-        new window.Notification(title, { body, tag: `krikbuzz-${latest.seq}` });
-      } catch {
-        // Ignore restricted notification contexts.
+      const entry = {
+        id: `${latest.seq}-${Date.now()}`,
+        kind,
+        title,
+        body,
+        createdAt: new Date().toISOString(),
+      };
+      setNotificationsFeed((prev) => [entry, ...prev].slice(0, 20));
+      setUnreadCount((prev) => prev + 1);
+
+      if (
+        typeof window !== 'undefined' &&
+        'Notification' in window &&
+        window.Notification.permission === 'granted'
+      ) {
+        try {
+          new window.Notification(title, { body, tag: `krikbuzz-${latest.seq}` });
+        } catch {
+          // Ignore restricted notification contexts.
+        }
       }
     }
   }, [matchState, settings.notifications]);
@@ -214,6 +234,13 @@ export function SettingsProvider({ children }) {
       error,
       savedNotice,
       notificationPermission,
+      notificationsFeed,
+      unreadCount,
+      markNotificationsRead: () => setUnreadCount(0),
+      clearNotifications: () => {
+        setNotificationsFeed([]);
+        setUnreadCount(0);
+      },
       saveSettings,
       requestBrowserNotifications,
       resetToDefaults,
@@ -226,6 +253,8 @@ export function SettingsProvider({ children }) {
       error,
       savedNotice,
       notificationPermission,
+      notificationsFeed,
+      unreadCount,
       saveSettings,
       requestBrowserNotifications,
       resetToDefaults,

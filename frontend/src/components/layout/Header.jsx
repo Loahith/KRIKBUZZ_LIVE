@@ -3,7 +3,9 @@ import { Bell, HelpCircle, Home, LogOut, Menu, User, Volume2, VolumeX } from 'lu
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { triggerProductTour } from '../../data/tourSteps';
 import { useAuth } from '../../hooks/useAuth';
+import { useSettings } from '../../hooks/useSettings';
 import { useTheme } from '../../hooks/useTheme';
+import { formatTimeWithSettings } from '../../services/settingsService';
 import {
   isCricketSoundEnabled,
   setCricketSoundEnabled,
@@ -16,6 +18,13 @@ const AUTH_PATHS = ['/login', '/signup', '/forgot-password'];
 export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
   const { isDark, toggleTheme } = useTheme();
   const { user, isAuthenticated, logout } = useAuth();
+  const {
+    settings,
+    notificationsFeed,
+    unreadCount,
+    markNotificationsRead,
+    clearNotifications,
+  } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const isOnAuthPage = AUTH_PATHS.includes(location.pathname);
@@ -147,13 +156,24 @@ export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
             <button
               type="button"
               className={styles.iconButton}
-              onClick={() => setIsNotificationsOpen((prev) => !prev)}
+              onClick={() => {
+                setIsNotificationsOpen((prev) => {
+                  const next = !prev;
+                  if (next) markNotificationsRead();
+                  return next;
+                });
+              }}
               aria-label="Notifications"
               aria-expanded={isNotificationsOpen}
               aria-haspopup="dialog"
               title="Notifications"
             >
               <Bell size={19} strokeWidth={2.1} aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className={styles.unreadBadge} aria-label={`${unreadCount} unread alerts`}>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
 
             {isNotificationsOpen && (
@@ -162,11 +182,46 @@ export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
                 role="dialog"
                 aria-label="Match notifications"
               >
-                <p className={styles.popoverTitle}>Notifications</p>
-                <p className={styles.popoverText}>
-                  No live alerts yet. Wicket, boundary, and match start
-                  notifications will connect in a future stage.
-                </p>
+                <div className={styles.popoverHeader}>
+                  <p className={styles.popoverTitle}>Notifications</p>
+                  {notificationsFeed.length > 0 && (
+                    <button
+                      type="button"
+                      className={styles.clearBtn}
+                      onClick={clearNotifications}
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                {notificationsFeed.length === 0 ? (
+                  <p className={styles.popoverText}>
+                    No alerts yet for this session. Live wickets, boundaries,
+                    and match results enabled in Settings will appear here.
+                  </p>
+                ) : (
+                  <ul className={styles.alertList}>
+                    {notificationsFeed.map((alert) => (
+                      <li key={alert.id} className={styles.alertItem}>
+                        <div className={styles.alertTop}>
+                          <span
+                            className={`${styles.alertKind} ${
+                              styles[`kind${alert.kind}`] || ''
+                            }`}
+                          >
+                            {alert.kind}
+                          </span>
+                          <span className={styles.alertTime}>
+                            {formatTimeWithSettings(alert.createdAt, settings.timezone)}
+                          </span>
+                        </div>
+                        <strong className={styles.alertTitle}>{alert.title}</strong>
+                        <p className={styles.alertBody}>{alert.body}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
           </div>
