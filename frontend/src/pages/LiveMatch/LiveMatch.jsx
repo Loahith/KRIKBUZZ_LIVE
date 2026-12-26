@@ -3,7 +3,6 @@ import { Calendar, Info, MapPin } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { ConnectionStatus } from '../../components/common/ConnectionStatus';
 import { PageHeader } from '../../components/common/PageHeader';
-import { CricketFieldMap } from '../../components/cricket/CricketFieldMap';
 import { AudioCommentaryPanel } from '../../components/match-centre/AudioCommentaryPanel';
 import { BallTimeline } from '../../components/match-centre/BallTimeline';
 import { MatchScoreboard } from '../../components/match-centre/MatchScoreboard';
@@ -12,7 +11,6 @@ import styles from './LiveMatch.module.css';
 
 const TABS = [
   { id: 'overview', label: 'Ball-by-Ball' },
-  { id: 'field', label: 'Field View' },
   { id: 'info', label: 'Match Info' },
 ];
 
@@ -55,12 +53,6 @@ export function LiveMatch() {
       {activeTab === 'overview' && (
         <div className={styles.stack}>
           <BallTimeline balls={matchState.balls} />
-        </div>
-      )}
-
-      {activeTab === 'field' && (
-        <div className={styles.stack}>
-          <CricketFieldMap isPowerplay={(matchState.score?.legalBalls ?? 0) < 36} />
         </div>
       )}
 
