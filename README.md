@@ -541,9 +541,10 @@ npm run preview --prefix frontend
 
 ## 📄 License & Acknowledgements
 
+- **Developed by:** **Loahith V** — VSB Engineering College
 - **License:** Distributed under the [MIT License](LICENSE). See `LICENSE` for full details.
 - **Acknowledgements:** Built with [React](https://react.dev/), [Vite](https://vitejs.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/), [ws](https://github.com/websockets/ws), [Lucide Icons](https://lucide.dev/), [Nodemailer](https://nodemailer.com/), and the Web Speech / Web Audio APIs.
 
 <div align="center">
-  <sub>Built with passion for cricket · <strong>Krikbuzz Live</strong></sub>
+  <sub>Developed by <strong>Loahith V</strong> · VSB Engineering College · <strong>Krikbuzz Live</strong></sub>
 </div>
