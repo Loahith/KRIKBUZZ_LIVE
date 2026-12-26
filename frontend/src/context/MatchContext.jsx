@@ -244,7 +244,17 @@ export function MatchProvider({ children }) {
 
         // Detect missing sequence gap (e.g., got seq 105 when lastSeq was 103).
         if (lastSeqRef.current > 0 && incomingSeq > lastSeqRef.current + 1) {
+          // Immediately apply the authoritative match summary so the top banner NEVER freezes!
+          if (message.match) {
+            snapshotSeqRef.current = Math.max(snapshotSeqRef.current, incomingSeq);
+            dataSourceRef.current = 'api-live';
+            setMatchState((prev) =>
+              mergeApiMatchSummary(prev, message.match, ballsRef.current)
+            );
+            setDataSource('api-live');
+          }
           recoverGap(lastSeqRef.current);
+          lastSeqRef.current = Math.max(lastSeqRef.current, incomingSeq);
           return;
         }
 
