@@ -13,6 +13,7 @@ A full-stack, real-time cricket match platform combining an authentic cricket sc
   <img src="https://img.shields.io/badge/MongoDB-Mongoose%208.9.5-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB Mongoose 8.9.5" />
   <img src="https://img.shields.io/badge/WebSocket-ws%208.23.4-2457A6?style=for-the-badge" alt="WebSocket ws 8.23.4" />
   <img src="https://img.shields.io/badge/Audio-Web%20Speech%20%26%20Web%20Audio-D62828?style=for-the-badge" alt="Web Speech and Web Audio API" />
+  <img src="https://img.shields.io/badge/License-MIT-157A4A?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p>
@@ -540,7 +541,7 @@ npm run preview --prefix frontend
 
 ## 📄 License & Acknowledgements
 
-- **License:** No `LICENSE` file is currently present in this repository. All rights reserved by the repository owner until a license is added.
+- **License:** Distributed under the [MIT License](LICENSE). See `LICENSE` for full details.
 - **Acknowledgements:** Built with [React](https://react.dev/), [Vite](https://vitejs.dev/), [Express](https://expressjs.com/), [Mongoose](https://mongoosejs.com/), [ws](https://github.com/websockets/ws), [Lucide Icons](https://lucide.dev/), [Nodemailer](https://nodemailer.com/), and the Web Speech / Web Audio APIs.
 
 <div align="center">
