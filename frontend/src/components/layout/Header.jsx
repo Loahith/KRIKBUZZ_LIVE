@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Home, LogOut, Menu, User, Volume2, VolumeX } from 'lucide-react';
+import { Bell, HelpCircle, Home, LogOut, Menu, User, Volume2, VolumeX } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { triggerProductTour } from '../../data/tourSteps';
 import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../hooks/useTheme';
 import {
@@ -101,7 +102,7 @@ export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
         </div>
 
         <div className={styles.right}>
-          <div className={styles.themeControl}>
+          <div className={styles.themeControl} data-tour="theme-toggle">
             <span className={styles.themeLabel} aria-hidden="true">
               {isDark ? 'Night' : 'Day'}
             </span>
@@ -114,6 +115,7 @@ export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
 
           <button
             type="button"
+            data-tour="sfx-toggle"
             className={styles.iconButton}
             onClick={toggleSfx}
             aria-label={sfxOn ? 'Mute cricket sound effects' : 'Enable cricket sound effects'}
@@ -126,6 +128,18 @@ export function Header({ onOpenMenu, isMenuOpen, showMenuButton = true }) {
               <VolumeX size={18} strokeWidth={2.1} aria-hidden="true" />
             )}
           </button>
+
+          {isAuthenticated && (
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={triggerProductTour}
+              aria-label="Take interactive product tour"
+              title="Take a Tour"
+            >
+              <HelpCircle size={18} strokeWidth={2.1} aria-hidden="true" />
+            </button>
+          )}
 
           <div className={styles.divider} aria-hidden="true" />
 

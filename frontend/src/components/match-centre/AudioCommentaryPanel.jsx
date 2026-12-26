@@ -165,7 +165,7 @@ export function AudioCommentaryPanel({ match }) {
   };
 
   return (
-    <Card padding="none" className={styles.card}>
+    <Card padding="none" className={styles.card} data-tour="audio-booth">
       <div className={styles.header}>
         <div className={styles.headerLeft}>
           <span className={`${styles.micBadge} ${enabled ? styles.micLive : ''}`}>

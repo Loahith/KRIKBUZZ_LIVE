@@ -6,6 +6,7 @@ import { IntroPage } from '../../pages/Intro/IntroPage';
 import { CricketCursor } from '../cricket/CricketCursor';
 import { CricketScrollBar } from '../cricket/CricketScrollBar';
 import { MatchEventOverlay } from '../cricket/MatchEventOverlay';
+import { ProductTour } from '../tour/ProductTour';
 import { LiveScoreBanner } from '../live-banner/LiveScoreBanner';
 import { DesktopNav } from '../navigation/DesktopNav';
 import { MobileBottomNav } from '../navigation/MobileBottomNav';
@@ -43,6 +44,7 @@ export function AppLayout() {
       <CricketScrollBar />
       <CricketCursor />
       <MatchEventOverlay />
+      {isAuthenticated && <ProductTour />}
       <a href="#main-content" className="sr-only">
         Skip to main content
       </a>

@@ -37,6 +37,7 @@ export function LiveScoreBanner({ match }) {
   return (
     <section
       className={styles.bannerWrap}
+      data-tour="live-banner"
       aria-label={isSample ? 'Sample live match score banner' : 'Live match score banner'}
     >
       <div className={styles.banner}>

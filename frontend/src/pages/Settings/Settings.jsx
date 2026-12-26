@@ -3,6 +3,7 @@ import {
   Bell,
   Check,
   Clock,
+  Compass,
   Gauge,
   Lock,
   Palette,
@@ -12,6 +13,7 @@ import {
 import { Card } from '../../components/common/Card';
 import { CricketBallToggle } from '../../components/common/CricketBallToggle';
 import { PageHeader } from '../../components/common/PageHeader';
+import { triggerProductTour } from '../../data/tourSteps';
 import { useSettings } from '../../hooks/useSettings';
 import { useTheme } from '../../hooks/useTheme';
 import {
@@ -408,6 +410,29 @@ export function Settings() {
             </div>
           </div>
         </div>
+      </Card>
+
+      {/* Help & Product Walkthrough */}
+      <Card padding="lg" className={styles.themeCard}>
+        <div className={styles.sectionHead}>
+          <span className={styles.iconBox} aria-hidden="true">
+            <Compass size={21} strokeWidth={2} />
+          </span>
+          <div>
+            <h2 className={styles.sectionTitle}>Interactive Guide &amp; Tour</h2>
+            <p className={styles.description}>
+              Replay the step-by-step Krikbuzz Live walkthrough covering live
+              scoring, commentary, predictions, fan chat, and AI Ask the Match.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={triggerProductTour}
+          className={styles.permBtn}
+        >
+          Restart Tour
+        </button>
       </Card>
     </div>
   );
