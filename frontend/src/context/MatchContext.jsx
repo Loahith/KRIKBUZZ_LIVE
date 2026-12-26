@@ -120,6 +120,7 @@ export function MatchProvider({ children }) {
 
   const ballsRef = useRef([]);
   const lastSeqRef = useRef(0);
+  const lastBallAtRef = useRef(0);
   const currentCycleRef = useRef(null);
   const lastInningsRef = useRef(null);
   const snapshotSeqRef = useRef(0);
@@ -296,6 +297,7 @@ export function MatchProvider({ children }) {
         }
 
         lastSeqRef.current = incomingSeq;
+        lastBallAtRef.current = Date.now();
 
         if (message.match) {
           snapshotSeqRef.current = Math.max(snapshotSeqRef.current, incomingSeq);
@@ -382,15 +384,23 @@ export function MatchProvider({ children }) {
     onMessage: handleWsMessage,
   });
 
-  // Safety-net polling ONLY when WebSocket is not CONNECTED so live scores
-  // never freeze even if a proxy, firewall, or missing VITE_WS_URL blocks /ws.
+  // Safety-net polling:
+  // - Every 5s when WebSocket is not CONNECTED.
+  // - Staleness check when CONNECTED: if no live ball arrives for 8s (e.g. another
+  //   backend instance holds the simulator lease without Redis Pub/Sub), sync from REST
+  //   so the scoreboard and LiveScoreBanner never freeze.
   useEffect(() => {
-    if (connectionStatus === 'CONNECTED') return undefined;
     const pollTimer = setInterval(() => {
-      refreshFullMatch();
+      if (connectionStatus !== 'CONNECTED') {
+        refreshFullMatch();
+        return;
+      }
+      if (Date.now() - lastBallAtRef.current >= 8000) {
+        recoverGap(lastSeqRef.current);
+      }
     }, 5000);
     return () => clearInterval(pollTimer);
-  }, [connectionStatus, refreshFullMatch]);
+  }, [connectionStatus, recoverGap, refreshFullMatch]);
 
   const recordTestDelivery = useCallback((rawDelivery) => {
     setError('');
