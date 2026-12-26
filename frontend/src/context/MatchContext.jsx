@@ -366,6 +366,16 @@ export function MatchProvider({ children }) {
     onMessage: handleWsMessage,
   });
 
+  // Safety-net polling ONLY when WebSocket is not CONNECTED so live scores
+  // never freeze even if a proxy, firewall, or missing VITE_WS_URL blocks /ws.
+  useEffect(() => {
+    if (connectionStatus === 'CONNECTED') return undefined;
+    const pollTimer = setInterval(() => {
+      refreshFullMatch();
+    }, 5000);
+    return () => clearInterval(pollTimer);
+  }, [connectionStatus, refreshFullMatch]);
+
   const recordTestDelivery = useCallback((rawDelivery) => {
     setError('');
     setMatchState((prev) => {

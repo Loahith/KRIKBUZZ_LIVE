@@ -12,8 +12,18 @@ const HEARTBEAT_PING_MS = 20000;
 function resolveWebSocketUrl(matchId, since) {
   const configured = import.meta.env.VITE_WS_URL;
   if (configured) {
-    const base = configured.replace(/\/$/, '');
+    const base = configured.replace(/\/$/, '').replace(/\/ws$/, '');
     return `${base}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(since)}`;
+  }
+
+  // Fallback: derive wss:// / ws:// directly from VITE_API_BASE_URL when VITE_WS_URL is unset.
+  const apiBase = import.meta.env.VITE_API_BASE_URL;
+  if (apiBase) {
+    const wsBase = apiBase
+      .replace(/\/$/, '')
+      .replace(/^https:\/\//i, 'wss://')
+      .replace(/^http:\/\//i, 'ws://');
+    return `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${encodeURIComponent(since)}`;
   }
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
