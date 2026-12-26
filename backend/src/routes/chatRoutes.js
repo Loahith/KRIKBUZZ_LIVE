@@ -43,6 +43,12 @@ async function checkChatRateLimit(userId) {
  */
 router.post('/:id/chat', authenticate, async (req, res, next) => {
   try {
+    if (req.user?.chatRestricted) {
+      return res.status(403).json({
+        message: 'Your chat access has been temporarily restricted by a moderator.',
+      });
+    }
+
     const matchId = req.params.id;
     const rawText = req.body?.text;
 

@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 import { AppLayout } from '../components/layout/AppLayout';
 import { AIAssistant } from '../pages/AIAssistant/AIAssistant';
+import { AdminLogin } from '../pages/Admin/AdminLogin';
+import { AdminPanel } from '../pages/Admin/AdminPanel';
 import { ForgotPassword } from '../pages/Auth/ForgotPassword';
 import { Login } from '../pages/Auth/Login';
 import { Signup } from '../pages/Auth/Signup';
@@ -15,11 +17,23 @@ import { Profile } from '../pages/Profile/Profile';
 import { Scorecard } from '../pages/Scorecard/Scorecard';
 import { Settings } from '../pages/Settings/Settings';
 
-const FAN_ROLES = ['fan', 'admin'];
+const FAN_ROLES = ['fan', 'moderator', 'admin', 'super_admin'];
+const STAFF_ROLES = ['moderator', 'admin', 'super_admin'];
 
 export function AppRoutes() {
   return (
     <Routes>
+      {/* Dedicated standalone Admin Portal */}
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={STAFF_ROLES}>
+            <AdminPanel />
+          </ProtectedRoute>
+        }
+      />
+
       <Route element={<AppLayout />}>
         {/* Public routes */}
         <Route path="/" element={<Home />} />

@@ -31,8 +31,21 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['fan', 'admin'],
+      enum: ['fan', 'moderator', 'admin', 'super_admin'],
       default: 'fan',
+    },
+    status: {
+      type: String,
+      enum: ['active', 'suspended'],
+      default: 'active',
+    },
+    chatRestricted: {
+      type: Boolean,
+      default: false,
+    },
+    lastLoginAt: {
+      type: Date,
+      default: null,
     },
   },
   {

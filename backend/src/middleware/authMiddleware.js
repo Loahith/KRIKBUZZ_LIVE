@@ -26,6 +26,9 @@ export async function authenticate(req, res, next) {
     if (!user) {
       return res.status(401).json({ message: 'Account no longer exists.' });
     }
+    if (user.status === 'suspended') {
+      return res.status(403).json({ message: 'This account has been suspended by an administrator.' });
+    }
 
     req.user = user;
     return next();
