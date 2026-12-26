@@ -32,7 +32,15 @@ export const env = {
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM || process.env.SMTP_USER || 'no-reply@krikbuzzlive.local',
   },
+  resend: {
+    apiKey: process.env.RESEND_API_KEY || '',
+    from: process.env.RESEND_FROM || 'Krikbuzz Live <onboarding@resend.dev>',
+  },
 };
+
+export function isResendConfigured() {
+  return Boolean(env.resend.apiKey);
+}
 
 export function isSmtpConfigured() {
   return Boolean(env.smtp.host && env.smtp.user && env.smtp.pass);

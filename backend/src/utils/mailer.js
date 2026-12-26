@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { env, isSmtpConfigured } from '../config/env.js';
+import { env, isResendConfigured, isSmtpConfigured } from '../config/env.js';
 
 let cachedTransporter = null;
 
@@ -27,10 +27,35 @@ function getTransporter() {
   return cachedTransporter;
 }
 
+async function sendViaResend({ to, subject, text, html }) {
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.resend.apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: env.resend.from,
+      to: [to],
+      subject,
+      text,
+      html,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => '');
+    throw new Error(`Resend API error ${response.status}: ${errorBody || response.statusText}`);
+  }
+
+  return response.json().catch(() => ({}));
+}
+
 /**
- * Sends a 6-digit OTP email via SMTP when configured.
- * In development without SMTP credentials, logs the OTP to the server console
- * and returns `deliveredVia: 'console'` so local testing works immediately.
+ * Sends a 6-digit OTP email via Resend (HTTPS, works on Render Free) when
+ * RESEND_API_KEY is configured, otherwise falls back to SMTP.
+ * In development without email credentials, logs the OTP to the server console.
  */
 export async function sendOtpEmail({ to, code, purpose }) {
   const isSignup = purpose === 'signup';
@@ -61,10 +86,15 @@ export async function sendOtpEmail({ to, code, purpose }) {
     </div>
   `;
 
+  if (isResendConfigured()) {
+    await sendViaResend({ to, subject, text, html });
+    return { deliveredVia: 'resend' };
+  }
+
   const transporter = getTransporter();
   if (!transporter) {
     if (env.isProduction) {
-      throw new Error('SMTP email service is not configured.');
+      throw new Error('Email service is not configured. Set RESEND_API_KEY or SMTP settings.');
     }
     console.log(`[otp][dev-console] ${purpose} OTP for ${to}: ${code}`);
     return { deliveredVia: 'console' };
@@ -83,22 +113,27 @@ export async function sendOtpEmail({ to, code, purpose }) {
 
 /**
  * Dispatches the OTP email in the background so HTTP signup/reset requests
- * return immediately instead of waiting on slow SMTP handshakes.
+ * return immediately instead of waiting on external email providers.
  */
 export function sendOtpEmailAsync({ to, code, purpose }) {
-  const transporter = getTransporter();
-  if (!transporter) {
+  const useResend = isResendConfigured();
+  const useSmtp = !useResend && Boolean(getTransporter());
+
+  if (!useResend && !useSmtp) {
     if (env.isProduction) {
-      throw new Error('SMTP email service is not configured.');
+      throw new Error('Email service is not configured. Set RESEND_API_KEY or SMTP settings.');
     }
     console.log(`[otp][dev-console] ${purpose} OTP for ${to}: ${code}`);
     return { deliveredVia: 'console' };
   }
 
+  const provider = useResend ? 'resend' : 'smtp';
   sendOtpEmail({ to, code, purpose }).catch((err) => {
-    console.error(`[otp][smtp] Failed to deliver ${purpose} OTP to ${to}: ${err.message}`);
-    cachedTransporter = null;
+    console.error(`[otp][${provider}] Failed to deliver ${purpose} OTP to ${to}: ${err.message}`);
+    if (!useResend) {
+      cachedTransporter = null;
+    }
   });
 
-  return { deliveredVia: 'smtp-queued' };
+  return { deliveredVia: `${provider}-queued` };
 }
