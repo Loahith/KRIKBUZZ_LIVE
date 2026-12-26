@@ -33,8 +33,8 @@ function setStoredStatus(value) {
 }
 
 const MARGIN = 16;
-const CARD_WIDTH = 360;
-const EST_CARD_HEIGHT = 250;
+const CARD_WIDTH = 520;
+const EST_CARD_HEIGHT = 235;
 
 function computeTooltipStyle(rect) {
   if (!rect || typeof window === 'undefined') {
@@ -393,10 +393,10 @@ export function ProductTour() {
         <div className={styles.tooltipActions}>
           <button
             type="button"
-            className={styles.skipLink}
-            onClick={() => finishAndClose('skipped', false)}
+            className={styles.endTourBtn}
+            onClick={() => finishAndClose('skipped', true)}
           >
-            Skip Tour
+            End Tour
           </button>
 
           <div className={styles.navBtns}>
