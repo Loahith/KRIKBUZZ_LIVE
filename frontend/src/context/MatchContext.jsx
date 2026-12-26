@@ -116,6 +116,7 @@ export function MatchProvider({ children }) {
   const [leaderboardVersion, setLeaderboardVersion] = useState(0);
   const [lastPredictionEvent, setLastPredictionEvent] = useState(null);
   const [lastChatEvent, setLastChatEvent] = useState(null);
+  const [inningsSummary, setInningsSummary] = useState(null);
 
   const ballsRef = useRef([]);
   const lastSeqRef = useRef(0);
@@ -349,6 +350,11 @@ export function MatchProvider({ children }) {
         return;
       }
 
+      if (message.type === 'innings_summary' && message.data) {
+        setInningsSummary(message.data);
+        return;
+      }
+
       if (message.type === 'commentary_generated' && message.seq && message.commentary) {
         const targetSeq = Number(message.seq);
         ballsRef.current = ballsRef.current.map((ball) =>
@@ -451,6 +457,8 @@ export function MatchProvider({ children }) {
       leaderboardVersion,
       lastPredictionEvent,
       lastChatEvent,
+      inningsSummary,
+      clearInningsSummary: () => setInningsSummary(null),
       error,
       clearError: () => setError(''),
       recordTestDelivery,
@@ -466,6 +474,7 @@ export function MatchProvider({ children }) {
       leaderboardVersion,
       lastPredictionEvent,
       lastChatEvent,
+      inningsSummary,
       error,
       recordTestDelivery,
       resetMatch,

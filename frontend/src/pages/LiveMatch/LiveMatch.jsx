@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Info, MapPin } from 'lucide-react';
+import { Calendar, Info, MapPin, Sparkles, X } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { ConnectionStatus } from '../../components/common/ConnectionStatus';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -19,6 +19,8 @@ export function LiveMatch() {
     matchState,
     dataSource,
     connectionStatus,
+    inningsSummary,
+    clearInningsSummary,
   } = useMatch();
   const [activeTab, setActiveTab] = useState('overview');
 
@@ -32,6 +34,31 @@ export function LiveMatch() {
       />
 
       <MatchScoreboard match={matchState} />
+
+      {inningsSummary && (
+        <Card padding="md" className={styles.summaryCard}>
+          <div className={styles.summaryHeader}>
+            <span className={styles.summaryTitle}>
+              <Sparkles size={16} aria-hidden="true" />
+              {inningsSummary.title}
+            </span>
+            <button
+              type="button"
+              onClick={clearInningsSummary}
+              className={styles.summaryClose}
+              aria-label="Dismiss innings summary"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+          <p className={styles.summaryLead}>{inningsSummary.summary}</p>
+          <ul className={styles.summaryList}>
+            {(inningsSummary.highlights || []).map((item, idx) => (
+              <li key={idx}>{item}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <AudioCommentaryPanel match={matchState} />
 

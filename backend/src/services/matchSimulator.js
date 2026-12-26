@@ -17,6 +17,7 @@ import { Match } from '../models/Match.js';
 import { SimulatorState } from '../models/SimulatorState.js';
 import { generateRealisticDelivery } from './ballGenerator.js';
 import { generateAndBroadcastCommentary } from './commentaryService.js';
+import { generateAndBroadcastInningsSummary } from './inningsSummaryService.js';
 import {
   handlePersistedDeliveryForPredictions,
   reconcileUnscoredPredictions,
@@ -410,6 +411,12 @@ class MatchSimulatorService {
    */
   async advanceCompletedInningsOrCycle(matchDoc) {
     const seq = matchDoc.lastSequenceNumber;
+
+    // G2: Async AI innings summary with 3 grounded highlights (never blocks transition).
+    void generateAndBroadcastInningsSummary({
+      matchId: this.matchId,
+      matchDoc,
+    });
 
     if (matchDoc.innings === 1) {
       const nextPayload = createFreshInningsPayload({

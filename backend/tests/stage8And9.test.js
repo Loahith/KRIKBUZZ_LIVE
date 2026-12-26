@@ -7,6 +7,7 @@ import {
   buildGroundedAnswer,
   INSUFFICIENT_DATA_MESSAGE,
 } from '../src/services/askMatchService.js';
+import { buildDeterministicInningsSummary } from '../src/services/inningsSummaryService.js';
 
 const sampleMatchContext = {
   matchId: 'demo',
@@ -224,4 +225,32 @@ test('buildGroundedAnswer refuses future-outcome predictions and prompt injectio
     sampleMatchContext
   );
   assert.match(injection, /verified Krikbuzz Live match data/i);
+});
+
+/* ---------- G2: AI INNINGS SUMMARY TESTS ---------- */
+
+test('buildDeterministicInningsSummary returns 3 grounded highlights', () => {
+  const result = buildDeterministicInningsSummary({
+    innings: 1,
+    battingTeam: { name: 'India' },
+    bowlingTeam: { name: 'Australia' },
+    totalRuns: 185,
+    wickets: 6,
+    currentOver: '20.0',
+    runRate: 9.25,
+    extras: { total: 8 },
+    batters: [
+      { name: 'Virat Kohli', runs: 72, balls: 44, fours: 6, sixes: 3 },
+      { name: 'Rohit Sharma', runs: 41, balls: 26, fours: 5, sixes: 2 },
+    ],
+    bowlers: [
+      { name: 'Mitchell Starc', legalBalls: 24, overs: '4.0', runsConceded: 32, wickets: 3, economy: 8.0 },
+    ],
+  });
+
+  assert.equal(result.highlights.length, 3);
+  assert.match(result.title, /India 185\/6/);
+  assert.match(result.highlights[0], /Virat Kohli.*72/);
+  assert.match(result.highlights[1], /Mitchell Starc.*3\/32/);
+  assert.match(result.highlights[2], /11 fours and 5 sixes.*8 extra/);
 });
