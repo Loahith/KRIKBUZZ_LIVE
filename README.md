@@ -83,10 +83,12 @@ A full-stack, real-time cricket match platform combining an authentic cricket sc
 | **Auth, OTP & RBAC** | Signup & forgot-password with 6-digit email OTP verification (`nodemailer`), `bcryptjs` hashing (12 rounds), JWT authentication, role-based authorization (`fan` / `admin`), duplicate/invalid email rejection, and password-reuse prevention on reset. |
 | **Over-Run Predictions & Leaderboard** | Free predictions (`0–5`, `6–10`, `11+` runs), locked immediately on the first delivery of the over (including wide/no-ball), idempotent server-side scoring (`10` exact / `3` adjacent / `0` otherwise), cycle-scoped recent predictions, and live MongoDB leaderboard respecting user privacy. |
 | **Moderated Fan Chat** | Match-isolated real-time chat persisted in MongoDB, JWT-derived identity, MongoDB-backed sliding rate limit (`5` msgs / `10s` / user), deterministic + optional LLM content moderation (`422` on block, never broadcast), and admin message removal. |
-| **AI Commentary & Ask the Match** | Asynchronous post-persist ball commentary (`commentary_generated` WS event) that never blocks scoring, plus grounded `POST /api/matches/:id/ask` Q&A with prompt-injection guards, future-outcome uncertainty handling, and honest missing-data refusals. |
+| **AI Commentary & Ask the Match** | Asynchronous post-persist ball commentary (`commentary_generated` WS event), **G2 AI Innings Summary** with 3 grounded highlights on innings end (`innings_summary` WS event), plus grounded `POST /api/matches/:id/ask` Q&A with prompt-injection guards, future-outcome uncertainty handling, and honest missing-data refusals. |
 | **Bilingual Audio Commentary** | Browser-native **English & Tamil** two-commentator booth (**RJ Balaji** & **Samantha**) with phrase-level prosody chunking, event-based emotions, over-context lines (`LAST_OVER`, `TWO_OVERS_LEFT`, `POWERPLAY_END`, `CHASE_UPDATE`), `MATCH_WIN` / `INNINGS_BREAK` lines, and a FIFO queue so both speakers finish before the next ball. |
 | **Cricket-Themed UI & Interactions** | Ball-only custom desktop cursor (auto-disabled on touch/inputs/reduced-motion), 17-icon custom cricket SVG library, 5 cricket loaders, pitch scroll indicator, interactive top-view **Field View**, **Day / Night** cricket-ball theme toggle, transparent center pop-ups (**SIX**, **FOUR**, **WICKET**, **INDIA WINS**, **AUSTRALIA WINS**) with 32-piece party-popper confetti, and optional Web Audio stump-crash SFX (off by default). |
-| **User Profile & Persistent Settings** | MongoDB-backed settings (`GET`/`PUT /api/settings`) with Appearance, 7 browser Notification toggles, Data Saver controls, real Account Privacy (including leaderboard hiding), and Timezone/12h–24h formatting — all using the cricket-ball toggle. Profile displays real prediction stats, rank, accuracy, recent activity, and preference snapshot. |
+| **User Profile, Notifications & Settings** | MongoDB-backed settings (`GET`/`PUT /api/settings`) with Appearance, 7 live browser + **in-app Header bell notifications** (with unread count badge & clear button), Data Saver controls, real Account Privacy (including leaderboard hiding), and Timezone/12h–24h formatting — all using the cricket-ball toggle. Profile displays real prediction stats, rank, accuracy, recent activity, and preference snapshot. |
+| **Interactive Product Walkthrough** | 15-step cross-page guided tour (`ProductTour`) with emerald/gold spotlight ring, scroll lock, fixed bottom description card (`End Tour` & `Next` / `Finish`), completion screen, Header `(?)` & Settings replay, and `localStorage` persistence. |
+| **Admin Panel & RBAC** | Dedicated `/admin/login` & `/admin` dark-navy/emerald SaaS dashboard with `moderator`, `admin`, and `super_admin` roles: live MongoDB Overview, User Management (search, suspend/reactivate, chat mute, roles, delete), Simulator Start/Pause, Teams, Commentary, AI Status, Chat Moderation, Predictions & Leaderboard, Reports, Live Announcements, Immutable Audit Logs, and System Settings. |
 
 ---
 
@@ -168,12 +170,13 @@ KRIKBUZZ_LIVE/
 │   │   ├── controllers/       # authController.js, otpController.js
 │   │   ├── data/              # demoMatchConfig.js (teams, squads, 5s interval)
 │   │   ├── middleware/        # auth, error, rateLimit middleware
-│   │   ├── models/            # User, UserSettings, Otp, Match, Ball,
-│   │   │                      # SimulatorState, Prediction, ChatMessage
-│   │   ├── routes/            # health, auth, match, prediction, chat, ai, settings
+│   │   ├── models/            # User, UserSettings, Otp, Match, Ball, SimulatorState,
+│   │   │                      # Prediction, ChatMessage, AuditLog, SystemSettings, Report
+│   │   ├── routes/            # health, auth, match, prediction, chat, ai, settings, admin
 │   │   ├── services/          # matchSimulator, ballGenerator, wsBroadcaster,
 │   │   │                      # predictionScoring, predictionService, moderationService,
-│   │   │                      # aiService, matchContextService, commentaryService, askMatchService
+│   │   │                      # aiService, matchContextService, commentaryService,
+│   │   │                      # inningsSummaryService, askMatchService
 │   │   ├── utils/             # mailer.js, token.js, validation.js
 │   │   ├── app.js
 │   │   └── server.js
@@ -197,12 +200,14 @@ KRIKBUZZ_LIVE/
 │   │   │   ├── match-card/    # FeaturedMatchCard, MatchCard, UpcomingMatchCard
 │   │   │   ├── match-centre/  # MatchScoreboard, AudioCommentaryPanel, BallTimeline,
 │   │   │   │                  # BattingScorecard, BowlingScorecard
-│   │   │   └── navigation/    # DesktopNav, MobileBottomNav, NavLinkItem
+│   │   │   ├── navigation/    # DesktopNav, MobileBottomNav, NavLinkItem
+│   │   │   └── tour/          # ProductTour (15-step interactive spotlight walkthrough)
 │   │   ├── context/           # Auth, Match, Settings, Theme (+ *Object.js)
-│   │   ├── data/              # liveMatchSeed.js, sampleLiveMatch.js, sampleMatches.js
+│   │   ├── data/              # liveMatchSeed.js, sampleLiveMatch.js, sampleMatches.js, tourSteps.js
 │   │   ├── hooks/             # useAuth, useMatch, useMatchWebSocket, useSettings, useTheme
 │   │   ├── pages/             # Intro, Home, LiveMatch, Scorecard, Predictions, Leaderboard,
-│   │   │                      # FanChat, AIAssistant, Profile, Settings, Login, Signup, ForgotPassword, NotFound
+│   │   │                      # FanChat, AIAssistant, Profile, Settings, Admin (Login & Panel),
+│   │   │                      # Login, Signup, ForgotPassword, NotFound
 │   │   ├── routes/            # AppRoutes.jsx
 │   │   ├── services/          # api helpers, websocketService, audioBanter,
 │   │   │                      # speechDeliveryEngine, cricketSounds, scoringEngine/
@@ -343,6 +348,29 @@ Open **`http://localhost:5173`** in your browser.
 | --- | --- | :---: | --- |
 | `GET` | `/api/settings` | JWT | Retrieve settings for current user (auto-creates defaults) |
 | `PUT` | `/api/settings` | JWT | Validate and update settings strictly for `req.user._id` |
+
+### Admin Panel (`/api/admin`)
+| Method | Endpoint | Auth | Purpose |
+| --- | --- | :---: | --- |
+| `GET` | `/api/admin/overview` | Staff | Real-time MongoDB platform KPIs, health & recent audit logs |
+| `GET` | `/api/admin/users` | Staff | Paginated user list with search, role & status filters |
+| `PATCH` | `/api/admin/users/:id/status` | Admin | Suspend or reactivate user accounts (audited) |
+| `PATCH` | `/api/admin/users/:id/role` | Admin | Update user roles (`super_admin` assignment restricted to `super_admin`) |
+| `PATCH` | `/api/admin/users/:id/chat-restriction` | Staff | Mute or restore chat access for a user |
+| `DELETE` | `/api/admin/users/:id` | Admin | Permanently delete user account (audited) |
+| `GET` | `/api/admin/matches` | Staff | List matches and simulator status |
+| `POST` | `/api/admin/matches/:id/control` | Admin | Start, resume, or pause the live match simulator |
+| `GET` | `/api/admin/matches/:id/balls` | Staff | Inspect persisted deliveries & commentary |
+| `GET` | `/api/admin/teams` | Staff | View team squads |
+| `GET` | `/api/admin/ai-status` | Staff | View AI configuration status & token usage (secrets hidden) |
+| `GET` / `DELETE` | `/api/admin/chat`, `/api/admin/chat/:messageId` | Staff | Search chat messages and remove messages live over WS |
+| `GET` | `/api/admin/predictions` | Staff | Inspect predictions & live leaderboard |
+| `GET` / `PATCH` | `/api/admin/reports`, `/api/admin/reports/:id` | Staff | Review and resolve/dismiss reports |
+| `POST` | `/api/admin/announcements` | Admin | Broadcast live platform announcement over WS |
+| `GET` | `/api/admin/audit-logs` | Staff | Read-only immutable admin audit trail |
+| `GET` / `PUT` | `/api/admin/settings` | Staff / Admin | View or update global platform feature controls |
+
+> *Staff* = `moderator`, `admin`, or `super_admin`. *Admin* = `admin` or `super_admin`.
 
 ---
 
@@ -516,7 +544,10 @@ npm run preview --prefix frontend
 - [x] Stage 7: Free over-run predictions, auto-lock, idempotent scoring, and live leaderboard
 - [x] Stage 8: Moderated real-time Fan Chat with DB-backed rate limiting
 - [x] Stage 9: Async AI commentary, grounded Ask the Match Q&A, and bilingual RJ Balaji & Samantha audio booth
-- [x] Stage 10: Cricket theme transformation (custom cursor, SVG icons, loaders, field map, SFX), Settings, Profile, and `frontend/` + `backend/` split
+- [x] Stage 10: Cricket theme transformation (custom cursor, SVG icons, loaders, SFX), Settings, Profile, and `frontend/` + `backend/` split
+- [x] G2: AI Innings Summary with 3 grounded highlights (`innings_summary` WS event)
+- [x] Interactive 15-Step Product Walkthrough (`ProductTour`) & Live In-App Bell Notifications
+- [x] Complete Full-Stack Admin Panel (`/admin/login` & `/admin`) with RBAC, moderation, simulator controls, announcements, system settings & immutable audit logs
 
 ### 🚧 In Progress / Optional Enhancements
 - [ ] Optional live LLM key configuration (add billing credits or switch to a free OpenAI-compatible provider in `backend/.env`)
