@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Compass,
@@ -32,50 +31,11 @@ function setStoredStatus(value) {
   }
 }
 
-const MARGIN = 16;
-const CARD_WIDTH = 520;
-const EST_CARD_HEIGHT = 235;
-
-function computeTooltipStyle(rect) {
-  if (!rect || typeof window === 'undefined') {
-    return null;
-  }
-
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const width = Math.min(CARD_WIDTH, vw - MARGIN * 2);
-
-  // Place cleanly below the highlighted target when space allows; otherwise above.
-  const spaceBelow = vh - rect.bottom;
-  const spaceAbove = rect.top;
-
-  let top;
-  if (spaceBelow >= EST_CARD_HEIGHT + 20) {
-    top = rect.bottom + 14;
-  } else if (spaceAbove >= EST_CARD_HEIGHT + 20) {
-    top = rect.top - EST_CARD_HEIGHT - 14;
-  } else {
-    // Target is tall or viewport is short — pin tooltip cleanly at bottom-center.
-    return {
-      width: `${width}px`,
-      left: `${Math.max(MARGIN, Math.round((vw - width) / 2))}px`,
-      bottom: `${MARGIN}px`,
-    };
-  }
-
-  const centeredLeft = rect.left + rect.width / 2 - width / 2;
-  const left = Math.min(vw - width - MARGIN, Math.max(MARGIN, centeredLeft));
-
-  return {
-    width: `${width}px`,
-    top: `${Math.max(MARGIN, Math.round(top))}px`,
-    left: `${Math.round(left)}px`,
-  };
-}
-
 /**
  * Crystal-clear, cross-page interactive Product Walkthrough.
- * Highlights exact compact DOM elements with a bright emerald/gold spotlight ring.
+ * Highlights exact DOM elements with a bright emerald/gold spotlight ring
+ * and docks the wide step card firmly at the bottom of the screen with
+ * only two controls: End Tour and Next / Finish.
  */
 export function ProductTour() {
   const navigate = useNavigate();
@@ -329,7 +289,6 @@ export function ProductTour() {
   }
 
   const pad = 6;
-  const tooltipStyle = computeTooltipStyle(targetRect);
 
   return (
     <div className={styles.tourLayer} role="dialog" aria-modal="true" aria-label={step.title}>
@@ -348,22 +307,11 @@ export function ProductTour() {
         <div className={styles.softDim} aria-hidden="true" />
       )}
 
-      <div
-        className={`${styles.tooltip} ${!tooltipStyle ? styles.tooltipCenter : ''}`}
-        style={tooltipStyle || undefined}
-      >
+      <div className={`${styles.tooltip} ${styles.tooltipBottomDock}`}>
         <div className={styles.tooltipTop}>
           <span className={styles.stepPill}>
             {step.category} • Step {stepIndex + 1} of {TOUR_STEPS.length}
           </span>
-          <button
-            type="button"
-            className={styles.exitBtn}
-            onClick={() => finishAndClose('skipped', false)}
-            aria-label="Exit tour"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
         </div>
 
         <h3 className={styles.tooltipTitle}>{step.title}</h3>
@@ -376,16 +324,12 @@ export function ProductTour() {
           </p>
         )}
 
-        {/* Clickable progress dots */}
-        <div className={styles.dots} role="group" aria-label="Jump to tour step">
+        {/* Read-only progress dots */}
+        <div className={styles.dots} aria-hidden="true">
           {TOUR_STEPS.map((s, idx) => (
-            <button
+            <span
               key={s.id}
-              type="button"
-              onClick={() => setStepIndex(idx)}
               className={`${styles.dot} ${idx === stepIndex ? styles.dotActive : idx < stepIndex ? styles.dotDone : ''}`}
-              aria-label={`Go to step ${idx + 1}: ${s.title}`}
-              aria-current={idx === stepIndex ? 'step' : undefined}
             />
           ))}
         </div>
@@ -399,21 +343,10 @@ export function ProductTour() {
             End Tour
           </button>
 
-          <div className={styles.navBtns}>
-            <button
-              type="button"
-              className={styles.navBtn}
-              onClick={handlePrev}
-              disabled={stepIndex === 0}
-            >
-              <ArrowLeft size={14} aria-hidden="true" />
-              Previous
-            </button>
-            <button type="button" className={styles.nextBtn} onClick={handleNext}>
-              {stepIndex === TOUR_STEPS.length - 1 ? 'Finish' : 'Next'}
-              <ArrowRight size={14} aria-hidden="true" />
-            </button>
-          </div>
+          <button type="button" className={styles.nextBtn} onClick={handleNext}>
+            {stepIndex === TOUR_STEPS.length - 1 ? 'Finish' : 'Next'}
+            <ArrowRight size={14} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>

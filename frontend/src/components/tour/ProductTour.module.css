@@ -169,11 +169,11 @@
   animation: tourFadeIn 0.2s ease-out;
 }
 
-.tooltipCenter {
-  width: min(92vw, 520px);
-  top: 50%;
+.tooltipBottomDock {
+  width: min(94vw, 680px);
+  bottom: 18px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 
 .tooltipTop {
